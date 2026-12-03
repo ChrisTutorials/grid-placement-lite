@@ -1,0 +1,127 @@
+[gd_resource type="Resource" script_class="GridPlacementBundle" format=3 uid="uid://sqg6iresaerj"]
+
+[ext_resource type="Script" uid="uid://q1dokec3ly7m" path="res://addons/grid_placement/resources/actions/placement_actions.gd" id="1_rnwvh"]
+[ext_resource type="Script" uid="uid://cxij7m1wmwfvg" path="res://addons/grid_placement/resources/grid_placement_bundle.gd" id="2_rnwvh"]
+[ext_resource type="Script" uid="uid://10jmkyfrs5bu" path="res://addons/grid_placement/resources/settings/action_log_settings.gd" id="3_7ucrx"]
+[ext_resource type="PackedScene" uid="uid://l00rt6twodlt" path="res://templates/grid_placement_templates/indicator/rule_check_indicator_16x16.tscn" id="4_1sa80"]
+[ext_resource type="Script" uid="uid://bdyv481sg1hlc" path="res://addons/grid_placement/components/building_node.gd" id="4_ffdut"]
+[ext_resource type="Script" uid="uid://d3wgwe2yy28em" path="res://addons/grid_placement/resources/templates/placement_templates.gd" id="5_k7hfp"]
+[ext_resource type="Script" uid="uid://cs04lf3qgwmfj" path="res://addons/grid_placement/systems/building/placement_settings.gd" id="5_kru4b"]
+[ext_resource type="Script" uid="uid://g2l145bep06q" path="res://addons/grid_placement/debug/placement_debug_settings.gd" id="6_c4f07"]
+[ext_resource type="Script" uid="uid://6swhwhx3lqii" path="res://addons/grid_placement/systems/manipulation/manipulation_settings.gd" id="7_c0ucj"]
+[ext_resource type="Script" uid="uid://jvmpkqk7g2r6" path="res://addons/grid_placement/placement/placement_rules/placement_rule.gd" id="8_86khg"]
+[ext_resource type="Script" uid="uid://b7hn30v7j7y23" path="res://addons/grid_placement/placement/rule_check_indicator/indicator_visual_settings.gd" id="9_xu61o"]
+[ext_resource type="Texture2D" uid="uid://dni1kh22gyim2" path="res://addons/grid_placement/placement/rule_check_indicator/tile_textures/red_collision_tile_overlay_16x16_100_opacity.png" id="10_2otcx"]
+[ext_resource type="Script" uid="uid://d4fecwo5ctjtp" path="res://addons/grid_placement/placement/placement_rules/template_rules/collisions_check_rule.gd" id="11_tq25p"]
+[ext_resource type="Texture2D" uid="uid://uathqwaj77sl" path="res://addons/grid_placement/placement/rule_check_indicator/tile_textures/orange_collision_tile_overlay_16x16_100_opacity.png" id="12_fowpp"]
+[ext_resource type="Script" uid="uid://m7djp4p8cb6p" path="res://addons/grid_placement/placement/placement_rules/template_rules/within_tilemap_bounds_rule.gd" id="13_utdax"]
+[ext_resource type="Script" uid="uid://bjvc3bnyed47d" path="res://addons/grid_placement/validation/placement_runtime_checks.gd" id="14_7ucrx"]
+[ext_resource type="Script" uid="uid://cctlnolebckvi" path="res://addons/grid_placement/resources/settings/grid_placement_settings.gd" id="15_6ram3"]
+[ext_resource type="Script" uid="uid://b6p6h8ehlmqhm" path="res://addons/grid_placement/systems/grid_targeting/grid_targeting_settings.gd" id="16_54ovk"]
+[ext_resource type="Script" uid="uid://dounq6e57xgye" path="res://addons/grid_placement/systems/grid_targeting/highlight_settings.gd" id="22_66cmd"]
+[ext_resource type="Script" uid="uid://b0qehhd7613fc" path="res://addons/grid_placement/resources/settings/placement_visual_settings.gd" id="23_kn7cb"]
+[ext_resource type="Script" uid="uid://ospaja4l42lr" path="res://addons/grid_placement/resources/settings/target_info_settings.gd" id="24_uoi3k"]
+
+[sub_resource type="Resource" id="Resource_ypan7"]
+script = ExtResource("1_rnwvh")
+metadata/_custom_type_script = "uid://b8qexmaqap2qt"
+
+[sub_resource type="Resource" id="Resource_5on0j"]
+script = ExtResource("3_7ucrx")
+failed_color = Color(0.941176, 0.501961, 0.501961, 1)
+success_color = Color(0.678431, 0.847059, 0.901961, 1)
+metadata/_custom_type_script = "uid://c4l2462c6uevb"
+
+[sub_resource type="Resource" id="Resource_r116h"]
+script = ExtResource("5_kru4b")
+preview_root_script = ExtResource("4_ffdut")
+metadata/_custom_type_script = "uid://dr5of4uyuuxvn"
+
+[sub_resource type="Resource" id="Resource_7ucrx"]
+script = ExtResource("6_c4f07")
+level = 2
+indicator_connection_line_color = Color(1, 0.647059, 0, 1)
+metadata/_custom_type_script = "uid://cdothihd02bh"
+
+[sub_resource type="Resource" id="Resource_te3wu"]
+script = ExtResource("7_c0ucj")
+enable_demolish = true
+disable_layer_in_manipulation = true
+disabled_physics_layer = 10
+
+[sub_resource type="Resource" id="Resource_n7hh7"]
+script = ExtResource("9_xu61o")
+texture = ExtResource("10_2otcx")
+metadata/_custom_type_script = "uid://u8ni28k7w5hi"
+
+[sub_resource type="Resource" id="Resource_1dnqd"]
+script = ExtResource("11_tq25p")
+collision_mask = 513
+apply_to_objects_mask = 1537
+visual_priority = 5
+fail_visual_settings = SubResource("Resource_n7hh7")
+metadata/_custom_type_script = "uid://d4fecwo5ctjtp"
+
+[sub_resource type="Resource" id="Resource_04qgt"]
+script = ExtResource("9_xu61o")
+texture = ExtResource("12_fowpp")
+metadata/_custom_type_script = "uid://u8ni28k7w5hi"
+
+[sub_resource type="Resource" id="Resource_8bq1k"]
+script = ExtResource("13_utdax")
+apply_to_objects_mask = 513
+visual_priority = 3
+fail_visual_settings = SubResource("Resource_04qgt")
+metadata/_custom_type_script = "uid://m7djp4p8cb6p"
+
+[sub_resource type="Resource" id="Resource_ffdut"]
+script = ExtResource("14_7ucrx")
+building_system = true
+targeting_system = true
+manipulation_system = true
+metadata/_custom_type_script = "uid://dttqh3os8nvgy"
+
+[sub_resource type="Resource" id="Resource_wekmb"]
+script = ExtResource("16_54ovk")
+max_tile_distance = 7
+enable_keyboard_input = true
+remain_active_in_off_mode = true
+manual_recenter_mode = 1
+
+[sub_resource type="Resource" id="Resource_sqwsp"]
+script = ExtResource("22_66cmd")
+metadata/_custom_type_script = "uid://bd1jbsi14av31"
+
+[sub_resource type="Resource" id="Resource_4f4hs"]
+script = ExtResource("24_uoi3k")
+metadata/_custom_type_script = "uid://km4b15vs3hq8"
+
+[sub_resource type="Resource" id="Resource_s7y7l"]
+script = ExtResource("23_kn7cb")
+highlight = SubResource("Resource_sqwsp")
+target_info = SubResource("Resource_4f4hs")
+metadata/_custom_type_script = "uid://covy88fxfbhlc"
+
+[sub_resource type="Resource" id="Resource_f517g"]
+script = ExtResource("15_6ram3")
+building = SubResource("Resource_r116h")
+manipulation = SubResource("Resource_te3wu")
+targeting = SubResource("Resource_wekmb")
+visual = SubResource("Resource_s7y7l")
+action_log = SubResource("Resource_5on0j")
+placement_rules = [SubResource("Resource_1dnqd"), SubResource("Resource_8bq1k")]
+runtime_checks = SubResource("Resource_ffdut")
+debug = SubResource("Resource_7ucrx")
+metadata/_custom_type_script = "uid://blbksl105v0qc"
+
+[sub_resource type="Resource" id="Resource_ljlgp"]
+script = ExtResource("5_k7hfp")
+rule_check_indicator = ExtResource("4_1sa80")
+metadata/_custom_type_script = "uid://bvictehrnbjh3"
+
+[resource]
+script = ExtResource("2_rnwvh")
+settings = SubResource("Resource_f517g")
+templates = SubResource("Resource_ljlgp")
+actions = SubResource("Resource_ypan7")
+metadata/_custom_type_script = "uid://drt0w41878rge"

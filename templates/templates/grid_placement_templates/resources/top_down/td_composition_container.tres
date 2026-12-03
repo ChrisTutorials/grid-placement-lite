@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="PlacementSession" format=3 uid="uid://im4qatcbveqi"]
+
+[ext_resource type="Resource" uid="uid://sqg6iresaerj" path="res://templates/grid_placement_templates/resources/top_down/td_placement_bundle.tres" id="1_ibp6t"]
+[ext_resource type="Script" uid="uid://dtfrk5ckcebqe" path="res://addons/grid_placement/resources/placement_session.gd" id="2_u7lba"]
+
+[resource]
+script = ExtResource("2_u7lba")
+grid_placement_bundle = ExtResource("1_ibp6t")
+metadata/_custom_type_script = "uid://dd0jdin1bfa1g"

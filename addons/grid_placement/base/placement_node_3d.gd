@@ -1,0 +1,14 @@
+## 3D variant of `PlacementNode` providing a common base for Scene3D plugin nodes.
+##
+## Use this base for Node3D-derived components that are part of plugin systems, so
+## they receive consistent DI and lifecycle behavior expected across the project.
+class_name PlacementNode3D
+extends Node3D
+
+
+func resolve_placement_dependencies(p_container : PlacementSession) -> void:
+	PlacementLogger.warn("Abstract function. Implement in inheriting script.")
+
+
+func resolve_placement_runtime(p_host: GridPlacementHost, p_session: PlacementSession) -> void:
+	pass

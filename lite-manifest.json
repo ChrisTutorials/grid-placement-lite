@@ -1,0 +1,62 @@
+{
+  "edition": "lite",
+  "version": "6.3.3",
+  "source_commit": "ff7ec213fd62452fdba04cf253fd97f3ca20c581",
+  "bundle_dir": "grid_placement_6.3.3_lite",
+  "subarchives": {
+    "plugin.zip": {
+      "sha256": "543b6c5fe4429f003e4c498f779e3afe9d1d6b21d13be441942cd8a3a7590076",
+      "bytes": 907747,
+      "addon_files": 558
+    },
+    "templates.zip": {
+      "sha256": "e204f12831cc01fef1e52897aaeb7f6712d6e9716dbe9ca18d4a33fd086b1757",
+      "bytes": 27784,
+      "files": 29,
+      "note": "lite-relevant only; UI templates requiring cut classes excluded"
+    },
+    "demo.zip": {
+      "sha256": "ffca265cf1f9fae7716c27f1e86bbde1abced2152d29169735ad1f89e434732e",
+      "bytes": 1526,
+      "lite_demo_scenes": 0
+    }
+  },
+  "cut_dirs": [
+    "ui",
+    "examples",
+    "guides",
+    "icons"
+  ],
+  "cut_files": [
+    "tools/scene_setup_builder.gd",
+    "tools/scene_setup_builder.gd.uid"
+  ],
+  "cut_classes": [
+    "BrushShapeBar",
+    "ModeSwitchBar",
+    "PlaceRouterUI",
+    "PlacementActionButton",
+    "PlacementActionLog",
+    "PlacementPanel",
+    "SceneEntryList",
+    "SceneEntryListEntry",
+    "SceneEntrySelectionLogic",
+    "SceneEntrySelectionUI",
+    "SceneEntryUIInteraction",
+    "SceneEntryView",
+    "SelectionEntryViewBase",
+    "TargetInformer",
+    "TerrainPaletteEntryView",
+    "TerrainPaletteUI"
+  ],
+  "templates_excluded_as_full_only": 12,
+  "godot_min": "4.5",
+  "gate": {
+    "rule": "parent bundle with plugin.zip + templates.zip(lite-relevant) + demo.zip; templates must not reference cut classes/paths"
+  },
+  "parent_zip": {
+    "artifact": "grid_placement_6.3.3_lite_plugin_demo_templates.zip",
+    "sha256": "d90668737ddd44d609be56ac1314579197ec033d38277a33fc35d34a4d981555",
+    "bytes": 840676
+  }
+}

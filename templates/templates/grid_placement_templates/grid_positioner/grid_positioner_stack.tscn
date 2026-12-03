@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://dm3722ecrh3e4"]
+
+[ext_resource type="PackedScene" uid="uid://cp3aubopx0o75" path="res://templates/grid_placement_templates/grid_positioner/components/grid_positioner.tscn" id="1_58mvf"]
+[ext_resource type="Script" uid="uid://b2wr3gwsd26y1" path="res://addons/grid_placement/systems/manipulation/manipulation_parent.gd" id="2_8167u"]
+[ext_resource type="Script" uid="uid://d0mactixn2o0o" path="res://addons/grid_placement/placement/manager/indicator_manager.gd" id="3_246u2"]
+
+[node name="GridPositioner2D" unique_id=1590846577 instance=ExtResource("1_58mvf")]
+
+[node name="ManipulationParent" type="Node2D" parent="." index="2" unique_id=945840287]
+script = ExtResource("2_8167u")
+
+[node name="IndicatorManager" type="Node2D" parent="ManipulationParent" index="0" unique_id=1969025826]
+script = ExtResource("3_246u2")

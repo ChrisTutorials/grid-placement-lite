@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CollisionsCheckRule" format=3 uid="uid://dyyv7lkfmxahs"]
+
+[ext_resource type="Script" uid="uid://b7hn30v7j7y23" path="res://addons/grid_placement/placement/rule_check_indicator/indicator_visual_settings.gd" id="1_ps4um"]
+[ext_resource type="Texture2D" uid="uid://dni1kh22gyim2" path="res://addons/grid_placement/placement/rule_check_indicator/tile_textures/red_collision_tile_overlay_16x16_100_opacity.png" id="2_x8yrl"]
+[ext_resource type="Script" uid="uid://d4fecwo5ctjtp" path="res://addons/grid_placement/placement/placement_rules/template_rules/collisions_check_rule.gd" id="3_heejy"]
+
+[sub_resource type="Resource" id="Resource_n7hh7"]
+script = ExtResource("1_ps4um")
+texture = ExtResource("2_x8yrl")
+metadata/_custom_type_script = "uid://u8ni28k7w5hi"
+
+[resource]
+script = ExtResource("3_heejy")
+visual_priority = 5
+fail_visual_settings = SubResource("Resource_n7hh7")
+metadata/_custom_type_script = "uid://d4fecwo5ctjtp"

@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://templates/grid_placement_templates/indicator/indicator_layer_3d.gd" id="1_indicator_layer"]
+
+[node name="IndicatorLayer3D" type="Node3D"]
+script = ExtResource("1_indicator_layer")

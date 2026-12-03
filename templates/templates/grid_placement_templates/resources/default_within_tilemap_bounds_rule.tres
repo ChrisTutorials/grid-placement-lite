@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WithinTilemapBoundsRule" format=3 uid="uid://c2wc744i1426j"]
+
+[ext_resource type="Script" uid="uid://b7hn30v7j7y23" path="res://addons/grid_placement/placement/rule_check_indicator/indicator_visual_settings.gd" id="1_y2jqq"]
+[ext_resource type="Texture2D" uid="uid://uathqwaj77sl" path="res://addons/grid_placement/placement/rule_check_indicator/tile_textures/orange_collision_tile_overlay_16x16_100_opacity.png" id="2_iu20m"]
+[ext_resource type="Script" uid="uid://m7djp4p8cb6p" path="res://addons/grid_placement/placement/placement_rules/template_rules/within_tilemap_bounds_rule.gd" id="3_qutqe"]
+
+[sub_resource type="Resource" id="Resource_04qgt"]
+script = ExtResource("1_y2jqq")
+texture = ExtResource("2_iu20m")
+metadata/_custom_type_script = "uid://u8ni28k7w5hi"
+
+[resource]
+script = ExtResource("3_qutqe")
+visual_priority = 3
+fail_visual_settings = SubResource("Resource_04qgt")
+metadata/_custom_type_script = "uid://m7djp4p8cb6p"

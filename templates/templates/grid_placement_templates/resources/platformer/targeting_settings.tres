@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="GridTargetingSettings" format=3 uid="uid://dmdkmde04wdcd"]
+
+[ext_resource type="Script" uid="uid://b6p6h8ehlmqhm" path="res://addons/grid_placement/systems/grid_targeting/grid_targeting_settings.gd" id="1_uss45"]
+
+[resource]
+script = ExtResource("1_uss45")

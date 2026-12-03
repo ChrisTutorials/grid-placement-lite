@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="PlacementPresentationProfile3D" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/grid_placement/resources/presentation/placement_presentation_profile_3d.gd" id="1_profile"]
+
+[resource]
+script = ExtResource("1_profile")
+ghost_alpha_scale = 0.9
+ghost_detail_tint = 0.5
+ghost_valid_emission = Color(0.12, 0.45, 0.18, 0.35)
+ghost_blocked_emission = Color(0.55, 0.08, 0.06, 0.5)
+ghost_rim_strength = 0.55
+ghost_rim_tint = 0.35
+enable_contact_ring = false
+ring_valid_color = Color(0.45, 1, 0.55, 0.5)
+ring_blocked_color = Color(1, 0.3, 0.25, 0.7)
+ring_inner = 0.8
+ring_softness = 0.05
+ring_pad = 0.3
+ring_pulse_speed = 2.5
+ring_pulse_amount = 0.3

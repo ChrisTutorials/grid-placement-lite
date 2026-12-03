@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://l00rt6twodlt"]
+
+[ext_resource type="Script" uid="uid://7676yjbkp6la" path="res://addons/grid_placement/placement/rule_check_indicator/rule_check_indicator_2d.gd" id="1_3yut8"]
+[ext_resource type="Shape2D" uid="uid://tw62qymynt5l" path="res://templates/grid_placement_templates/indicator/tci_default_rectangle_shape_for_16_by_16.tres" id="1_yv8yl"]
+[ext_resource type="Script" uid="uid://b7hn30v7j7y23" path="res://addons/grid_placement/placement/rule_check_indicator/indicator_visual_settings.gd" id="3_fjgd5"]
+[ext_resource type="Texture2D" uid="uid://tdwvvb33s2u6" path="res://addons/grid_placement/placement/rule_check_indicator/tile_textures/green_tile_overlay_16x16_100_opacity.png" id="3_hqtdk"]
+[ext_resource type="Texture2D" uid="uid://dni1kh22gyim2" path="res://addons/grid_placement/placement/rule_check_indicator/tile_textures/red_collision_tile_overlay_16x16_100_opacity.png" id="5_u74ok"]
+
+[sub_resource type="Resource" id="Resource_v0i4u"]
+script = ExtResource("3_fjgd5")
+texture = ExtResource("3_hqtdk")
+
+[sub_resource type="Resource" id="Resource_x1l1p"]
+script = ExtResource("3_fjgd5")
+texture = ExtResource("5_u74ok")
+
+[node name="RuleCheckIndicator_16x16" type="ShapeCast2D" unique_id=269584251 node_paths=PackedStringArray("validity_sprite")]
+shape = ExtResource("1_yv8yl")
+target_position = Vector2(0, 0)
+collide_with_areas = true
+script = ExtResource("1_3yut8")
+validity_sprite = NodePath("ValiditySprite2D")
+valid_settings = SubResource("Resource_v0i4u")
+invalid_settings = SubResource("Resource_x1l1p")
+
+[node name="ValiditySprite2D" type="Sprite2D" parent="." unique_id=1299052622]
+texture = ExtResource("3_hqtdk")

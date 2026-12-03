@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://bbo25ymwwyjs2"]
+
+[ext_resource type="Shape2D" uid="uid://doksii8b4abd" path="res://templates/grid_placement_templates/indicator/indicator_isometric_shape_50px.tres" id="1_b2kgm"]
+[ext_resource type="Script" uid="uid://dq8hr4jrplpku" path="res://addons/grid_placement/systems/grid_targeting/grid_positioner/grid_positioner_2d.gd" id="1_sqx11"]
+[ext_resource type="Script" uid="uid://whwx7e05a4u1" path="res://addons/grid_placement/systems/grid_targeting/grid_positioner/targeting_shape_cast_2d.gd" id="3_4mjl1"]
+[ext_resource type="PackedScene" uid="uid://b85csecsg3tsa" path="res://templates/grid_placement_templates/grid_positioner/components/grid_targeter.tscn" id="5_7um0b"]
+[ext_resource type="Script" uid="uid://d0mactixn2o0o" path="res://addons/grid_placement/placement/manager/indicator_manager.gd" id="5_qsr88"]
+[ext_resource type="Script" uid="uid://b2wr3gwsd26y1" path="res://addons/grid_placement/systems/manipulation/manipulation_parent.gd" id="6_iot61"]
+
+[node name="GridPositioner2D" type="Node2D" unique_id=2024908708]
+z_index = 1000
+script = ExtResource("1_sqx11")
+metadata/_custom_type_script = "uid://cgerddc35ucih"
+
+[node name="TargetingShapeCast2D" type="ShapeCast2D" parent="." unique_id=217620285]
+shape = ExtResource("1_b2kgm")
+target_position = Vector2(0, 0)
+script = ExtResource("3_4mjl1")
+metadata/_custom_type_script = "uid://whwx7e05a4u1"
+
+[node name="GridTargeter" parent="." unique_id=1559788869 instance=ExtResource("5_7um0b")]
+rotation = 0.523599
+scale = Vector2(3, 3)
+skew = 0.523599
+
+[node name="ManipulationParent" type="Node2D" parent="." unique_id=200581323]
+script = ExtResource("6_iot61")
+
+[node name="IndicatorManager" type="Node2D" parent="ManipulationParent" unique_id=587129474]
+script = ExtResource("5_qsr88")
+metadata/_custom_type_script = "uid://ddvcojbvnjcwi"

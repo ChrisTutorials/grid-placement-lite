@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://cp3aubopx0o75"]
+
+[ext_resource type="Script" uid="uid://dq8hr4jrplpku" path="res://addons/grid_placement/systems/grid_targeting/grid_positioner/grid_positioner_2d.gd" id="1_5drrk"]
+[ext_resource type="PackedScene" uid="uid://b85csecsg3tsa" path="res://templates/grid_placement_templates/grid_positioner/components/grid_targeter.tscn" id="2_8w38g"]
+[ext_resource type="Script" uid="uid://whwx7e05a4u1" path="res://addons/grid_placement/systems/grid_targeting/grid_positioner/targeting_shape_cast_2d.gd" id="3_vvbp5"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rxcc1"]
+size = Vector2(15.9, 15.9)
+
+[node name="GridPositioner2D" type="Node2D" unique_id=1885905045]
+z_index = 1000
+script = ExtResource("1_5drrk")
+
+[node name="TargetingShapeCast2D" type="ShapeCast2D" parent="." unique_id=263511676]
+shape = SubResource("RectangleShape2D_rxcc1")
+target_position = Vector2(0, 0)
+collide_with_areas = true
+script = ExtResource("3_vvbp5")
+
+[node name="GridTargeter" parent="." unique_id=941772078 instance=ExtResource("2_8w38g")]
