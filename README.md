@@ -1,6 +1,6 @@
 # Grid Placement Lite — Godot 4 2D & 3D Grid Building System
 
-**Free Lite edition of [Grid Placement](https://christutorials.com/plugins/grid-placement/) (`v6.3.3`) for Godot 4.5+ (2D & 3D).**
+**Free Lite edition of [Grid Placement](https://christutorials.com/plugins/grid-placement/) (`v6.3.4`) for Godot 4.5+ (2D & 3D).**
 
 Give your players a runtime **build mode** without spending months writing raycast math, collision/support validation, and grid snapping from scratch — 100% readable GDScript with zero native binaries.
 

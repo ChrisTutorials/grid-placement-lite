@@ -57,6 +57,10 @@ class PlacementBuildContext:
 	## Receives the scene_entry and the attach_scene_entry_instance flag.
 	## Returns the placed Node2D, or null on failure.
 	var build_instance: Callable
+	## Optional: () -> Array[String] — why [member build_instance] returned
+	## null, such as a rule that failed to apply after validation passed.
+	## Reported as the refusal instead of the generic build failure.
+	var build_issues: Callable
 	## Callback: (PlacementReport, int, bool) -> void — emits the build result.
 	## Receives the report, the build type, and a success flag.
 	var emit_signal: Callable
@@ -258,6 +262,15 @@ static func run_build(
 		report.placed = p_ctx.build_instance.call(p_ctx.selected_entry)
 	else:
 		report.placed = null
+
+	if report.placed == null and p_ctx.build_issues.is_valid():
+		var build_issues: Array = p_ctx.build_issues.call()
+		if not build_issues.is_empty():
+			for issue: Variant in build_issues:
+				report.add_issue(str(issue))
+			_seed_lifecycle(p_ctx, report).reject(PlacementLifecycleResult.REASON_RULE_VALIDATION)
+			_emit_result(p_ctx, report, p_build_type, false)
+			return report
 
 	if report.placed == null:
 		var safe_str := _safe_entry_str(p_ctx.selected_entry)

@@ -3,6 +3,7 @@
 ## Under threaded physics (physics/2d/run_on_separate_thread=true), calling Godot's built-in
 ## collision methods outside _physics_process can cause thread safety issues or return stale data.
 ## This base class manages a thread-safe cache populated safely during the physics process frame.
+@icon("res://addons/grid_placement/systems/grid_targeting/grid_targeter/grid_targeter_1.png")
 class_name PlacementCachedShapeCast2D
 extends ShapeCast2D
 

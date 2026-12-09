@@ -2,6 +2,7 @@
 ##
 ## Use this base for Node2D-derived components that are part of plugin systems, so
 ## they receive consistent DI and lifecycle behavior expected across the project.
+@icon("res://addons/grid_placement/systems/grid_targeting/grid_targeter/grid_targeter_1.png")
 class_name PlacementNode2D
 extends Node2D
 

@@ -179,6 +179,14 @@ func tear_down() -> void:
 ##
 ## This is code that generally runs after validation is successful and the validated
 ## action takes place
-func apply_rules() -> void:
+##
+## Returns the first failing rule's issues (empty when every rule applied).
+## Rules after a failing one are not applied: a spend rule that came up short
+## has already refunded itself, and the commit is undone by the caller.
+func apply_rules() -> Array[String]:
 	for rule in active_rules:
-		rule.apply()
+		var issues: Array[String] = []
+		issues.assign(rule.apply())
+		if not issues.is_empty():
+			return issues
+	return []

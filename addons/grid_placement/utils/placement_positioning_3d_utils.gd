@@ -35,24 +35,38 @@ static func get_tile_from_global_position(global_position: Vector3, grid: GridMa
 	var map_position := grid.to_local(global_position)
 	return grid.local_to_map(map_position)
 
-## Move the given node to a specific tile position on the grid (centered).
-## Positions the node at the exact center of the specified tile for
-## precise 3D alignment.
+## Move the given node to the tile's GridMap anchor.
+##
+## The anchor is [method GridMap.map_to_local]: the cell centre on every axis
+## whose [code]cell_center_*[/code] flag is on (GridMap's default), and the
+## cell's MIN face on an axis whose flag is off — the same spot GridMap draws
+## that cell's mesh item at. Placement, the 3D positioner and every placed
+## object use this point, so it is kept as is: moving it to the geometric
+## centre would shift existing placements by half a cell on non-centred grids
+## (#2086). Read the tile back with [method get_tile_from_node_position],
+## which resolves a node sitting on that boundary to the cell it was moved to.
 ## [param node] The [Node3D] to position.
 ## [param tile] The target tile coordinate as [Vector3i].
 ## [param grid] The [GridMap] providing coordinate conversions + cell size.
-## [return] The [Vector3i] tile coordinate that the node was moved to
-## (should match input tile).
+## [return] The [Vector3i] tile coordinate that the node was moved to.
 static func move_to_tile_center(node: Node3D, tile: Vector3i, grid: GridMap) -> Vector3i:
-	# GridMap.map_to_local() returns tile CENTER, not corner. No
-	# extra offset needed (parallel to the 2D lesson in
-	# placement_positioning_2d_utils.gd:39-42).
-	var tile_center_local := grid.map_to_local(tile)
-	var tile_center_global := grid.to_global(tile_center_local)
-	node.global_position = tile_center_global
+	node.global_position = grid.to_global(grid.map_to_local(tile))
 	return tile
 
-## Convert a node's global position to its tile coordinate.
+## Fraction of a cell a node is read "upward" on each non-centred axis, so a
+## node parked on its anchor (the cell's min face) by [method move_to_tile_center]
+## reads back as that cell despite float error from a rotated/scaled grid.
+## Only points within this fraction of a cell below a boundary are affected.
+const ANCHOR_READ_BIAS := 0.01
+
+## Convert a node's global position to its tile coordinate. The inverse of
+## [method move_to_tile_center] on centred and non-centred grids alike (#2086),
+## including rotated and non-uniformly scaled grids, for nodes up to 10,000 of
+## the grid's smallest world-space cell edges from the world origin. Further
+## out, 32-bit float error can exceed [constant ANCHOR_READ_BIAS] and a node on
+## a non-centred axis may read one cell low. A node within 1% of a cell below
+## a boundary on a non-centred axis reads as the cell above it; ray picking
+## ([method get_tile_from_global_position]) applies no bias.
 ## [param node] The [Node3D] whose position to convert.
 ## [param grid] The [GridMap] providing coordinate conversions.
 ## [return] The tile coordinate as [Vector3i], or [code]Vector3i.ZERO[/code]
@@ -61,6 +75,10 @@ static func get_tile_from_node_position(node: Node3D, grid: GridMap) -> Vector3i
 	if node == null or grid == null:
 		return Vector3i.ZERO
 	var local := grid.to_local(node.global_position)
+	var centred := [grid.cell_center_x, grid.cell_center_y, grid.cell_center_z]
+	for axis: int in 3:
+		if not centred[axis]:
+			local[axis] += grid.cell_size[axis] * ANCHOR_READ_BIAS
 	return grid.local_to_map(local)
 
 ## Snap a tile coordinate into the used-bounds of a grid. The 3D

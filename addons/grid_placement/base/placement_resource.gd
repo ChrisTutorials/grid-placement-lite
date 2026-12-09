@@ -3,6 +3,7 @@
 ## Abstract base — never instantiated directly. Subclass this to build
 ## placement data resources (`PlacementSettings`, `PlacementEntry`, ...).
 @abstract
+@icon("res://addons/grid_placement/systems/grid_targeting/grid_targeter/grid_targeter_1.png")
 class_name PlacementResource
 extends Resource
 

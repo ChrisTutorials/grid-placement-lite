@@ -23,6 +23,14 @@ extends Resource
 @export_range(0.0, 1.0, 0.01) var ghost_rim_strength: float = 0.0
 ## How much the rim is tinted by the surface albedo (0 is white, 1 is albedo).
 @export_range(0.0, 1.0, 0.01) var ghost_rim_tint: float = 0.5
+## Draws the preview ghost through foreground geometry when true (useful for
+## fixed isometric cameras). Set false in freelook 3D scenes so previews
+## respect depth and tuck cleanly behind overhangs and walls in front of them.
+@export var ghost_no_depth_test: bool = true
+## Draws ground verdict indicator quads through foreground geometry when true
+## (useful for fixed isometric cameras). Set false in freelook 3D scenes so
+## floor quads are occluded by walls and posts in front of them.
+@export var indicator_no_depth_test: bool = true
 
 @export_group("Contact ring")
 ## Draws a ring on the ground under grid placement previews. For smooth

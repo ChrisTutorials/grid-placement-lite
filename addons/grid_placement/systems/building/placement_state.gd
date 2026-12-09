@@ -89,6 +89,10 @@ func notify_terrain_demolish(p_data: TerrainDemolishData) -> void:
 		return
 	if p_data.status == PlacementEnums.Status.FINISHED:
 		post_terrain_demolish.emit(p_data)
+		# Confirm what was actually erased: the service re-prices the plan
+		# just before the erase, after listeners ran (#2091).
+		if _pending_terrain_demolish_cost != null:
+			_pending_terrain_demolish_cost = p_data.planned_cost()
 		_confirm_terrain_demolish_consequences()
 	else:
 		_pending_terrain_demolish_cost = null
@@ -109,11 +113,11 @@ func _on_pre_terrain_demolish_refunders(p_data: TerrainDemolishData) -> void:
 	# Terrain doesn't have a Manipulatable, so BuildCost.resolve_for(target) won't work.
 	# Skip the object refunder pool when no terrain cost is available; otherwise
 	# generic object refunders may veto removable terrain such as fences.
-	var cost: BuildCost = p_data.build_cost if p_data != null else null
+	# planned_cost(): the services price the exact erase plan (#2091), so
+	# empty, duplicate and mixed-cost brush cells refund what is erased.
+	var cost: BuildCost = p_data.planned_cost() if p_data != null else null
 	if cost == null:
 		return
-	if p_data.cell_count() > 1:
-		cost = cost.multiplied(p_data.cell_count())
 	# Snapshot: refunder callbacks may edit the pool mid-iteration; a live
 	# loop would silently skip siblings (lost veto chance).
 	for refunder in _manipulation_state.refunders.duplicate():

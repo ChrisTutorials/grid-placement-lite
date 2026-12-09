@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_pillar"]
+albedo_color = Color(0.56, 0.46, 0.28, 1)
+roughness = 0.8
+metallic = 0.12
+
+[sub_resource type="CylinderMesh" id="Mesh_pillar"]
+material = SubResource("Mat_pillar")
+top_radius = 0.3
+bottom_radius = 0.34
+height = 1.6
+radial_segments = 24
+rings = 1
+
+[node name="Pillar" type="Node3D"]
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+mesh = SubResource("Mesh_pillar")

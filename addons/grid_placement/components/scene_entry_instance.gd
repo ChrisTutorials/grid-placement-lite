@@ -130,9 +130,6 @@ func _init(p_entry_path: String = "") -> void:
 	add_to_group(group_name)
 
 
-func resolve_placement_dependencies(p_container: PlacementSession) -> void:
-	pass
-
 func validate_setup() -> bool:
 	var passing := true
 

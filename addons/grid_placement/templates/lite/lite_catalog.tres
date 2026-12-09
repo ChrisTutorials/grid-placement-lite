@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="PlacementCatalog" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://addons/grid_placement/resources/placement_catalog.gd" id="1_catalog"]
+[ext_resource type="Resource" path="res://addons/grid_placement/templates/lite/entries/cube.tres" id="2_cube"]
+[ext_resource type="Resource" path="res://addons/grid_placement/templates/lite/entries/pillar.tres" id="3_pillar"]
+[ext_resource type="Resource" path="res://addons/grid_placement/templates/lite/entries/slab.tres" id="4_slab"]
+
+[resource]
+script = ExtResource("1_catalog")
+scene_entries = Array[Resource]([ExtResource("2_cube"), ExtResource("3_pillar"), ExtResource("4_slab")])

@@ -11,26 +11,35 @@ extends RefCounted
 ## How fractional refund amounts are converted to whole items.
 enum Rounding { ROUND, FLOOR, CEIL }
 
+const _INT64_MAX: int = 9223372036854775807
+
 ## Fraction of the original cost returned on demolish (1.0 = full refund).
-## Values above 1.0 would pay more than the build cost, so construction
-## clamps them to 1.0 with an error; negatives produce no refund.
-var refund_ratio: float = 1.0
+## Values above 1.0 are clamped to 1.0 with an error; non-finite values are
+## clamped to 0.0; negatives are logged and produce no refund.
+var refund_ratio: float = 1.0:
+	set(value):
+		if not is_finite(value):
+			PlacementLogger.error("RefundCalculator: non-finite refund_ratio %s; clamping to 0.0 (no refund)." % str(value))
+			refund_ratio = 0.0
+		elif value < 0.0:
+			PlacementLogger.error("RefundCalculator: negative refund_ratio %s; no refunds will be produced." % str(value))
+			refund_ratio = value
+		elif value > 1.0:
+			PlacementLogger.error("RefundCalculator: refund_ratio %s above 1.0 would pay more than the build cost; clamping to 1.0 (full refund)." % str(value))
+			refund_ratio = 1.0
+		else:
+			refund_ratio = value
 
 ## Rounding policy applied per entry after the ratio multiply.
-var rounding: Rounding = Rounding.ROUND
+var rounding: Rounding = Rounding.ROUND:
+	set(value):
+		if value < Rounding.ROUND or value > Rounding.CEIL:
+			PlacementLogger.error("RefundCalculator: invalid rounding %s; using ROUND." % str(value))
+			rounding = Rounding.ROUND
+		else:
+			rounding = value
 
 func _init(p_refund_ratio: float = 1.0, p_rounding: Rounding = Rounding.ROUND) -> void:
-	if not is_finite(p_refund_ratio):
-		PlacementLogger.error("RefundCalculator: non-finite refund_ratio %s; clamping to 0.0 (no refund)." % str(p_refund_ratio))
-		p_refund_ratio = 0.0
-	elif p_refund_ratio < 0.0:
-		PlacementLogger.error("RefundCalculator: negative refund_ratio %s; no refunds will be produced." % str(p_refund_ratio))
-	elif p_refund_ratio > 1.0:
-		PlacementLogger.error("RefundCalculator: refund_ratio %s above 1.0 would pay more than the build cost; clamping to 1.0 (full refund)." % str(p_refund_ratio))
-		p_refund_ratio = 1.0
-	if p_rounding < Rounding.ROUND or p_rounding > Rounding.CEIL:
-		PlacementLogger.error("RefundCalculator: invalid rounding %s; using ROUND." % str(p_rounding))
-		p_rounding = Rounding.ROUND
 	refund_ratio = p_refund_ratio
 	rounding = p_rounding
 
@@ -38,6 +47,8 @@ func _init(p_refund_ratio: float = 1.0, p_rounding: Rounding = Rounding.ROUND) -
 ## omitted. Returns an empty dictionary for a null cost. Hand-built costs
 ## with malformed entries (non-dictionaries, missing id/quantity) are
 ## reported loudly and skipped so one bad entry cannot abort the refund.
+## Repeated entries for the same id are summed with saturating int64 arithmetic:
+## if the sum would overflow int64, it clamps to INT64_MAX and logs an error.
 func calculate(p_cost: BuildCost) -> Dictionary[StringName, int]:
 	var refunds: Dictionary[StringName, int] = {}
 	if p_cost == null:
@@ -51,10 +62,15 @@ func calculate(p_cost: BuildCost) -> Dictionary[StringName, int]:
 		if entry_id == null or not BuildCost.is_valid_quantity(quantity):
 			PlacementLogger.error("RefundCalculator: malformed cost entry id='%s' quantity='%s'; skipping." % [str(entry_id), str(quantity)])
 			continue
-		var amount := _round(float(quantity) * refund_ratio)
+		var amount := _refund_amount(int(quantity))
 		if amount > 0:
 			var key := StringName(str(entry_id))
-			refunds[key] = refunds.get(key, 0) + amount
+			var existing: int = refunds.get(key, 0)
+			if amount > _INT64_MAX - existing:
+				PlacementLogger.error("RefundCalculator: accumulated refund for '%s' exceeded int64 max; clamping to %d." % [key, _INT64_MAX])
+				refunds[key] = _INT64_MAX
+			else:
+				refunds[key] = existing + amount
 	return refunds
 
 
@@ -82,6 +98,20 @@ func apply_to(p_container: Object, p_cost: BuildCost) -> Dictionary[StringName, 
 	if applied != refunds:
 		PlacementLogger.error("RefundCalculator: container accepted %s, expected %s." % [str(applied), str(refunds)])
 	return applied
+
+## Refund for one paid [param p_quantity], never above it. A full refund is
+## the quantity itself: the float product is inexact above 2^53 (it paid one
+## more than was spent) and overflows at INT64_MAX (it paid nothing).
+func _refund_amount(p_quantity: int) -> int:
+	if p_quantity <= 0 or refund_ratio <= 0.0:
+		return 0
+	if refund_ratio >= 1.0:
+		return p_quantity
+	var value := float(p_quantity) * refund_ratio
+	if value >= float(p_quantity):
+		return p_quantity
+	return mini(_round(value), p_quantity)
+
 
 func _round(p_value: float) -> int:
 	match rounding:

@@ -644,6 +644,7 @@ func _run_build_orchestrator(
 	ctx.preview = p_preview
 	ctx.previous_report = _report
 	ctx.build_instance = _build_instance
+	ctx.build_issues = _last_build_apply_issues
 	ctx.emit_signal = _emit_build_signal.bind(p_entry)
 	ctx.attempt_id = p_attempt_id
 	ctx.correlation_context = p_correlation_context.duplicate(true)
@@ -1315,6 +1316,12 @@ func _reject_report(
 			lifecycle.correlation_context = p_correlation_context.duplicate(true)
 	p_report.set_lifecycle_result(lifecycle)
 	lifecycle.reject(p_reason)
+
+
+## Why the last [method _build_instance] returned null because a rule failed
+## to apply (see [member PlacementInstantiatorService.last_apply_issues]).
+func _last_build_apply_issues() -> Array[String]:
+	return _instantiator_service.last_apply_issues if _instantiator_service != null else [] as Array[String]
 
 
 ## Callback for PlacementBuildOrchestrator.run_build: instantiates the

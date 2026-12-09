@@ -25,7 +25,6 @@ func _init(
 ) -> void:
 	costs = p_costs
 	locator = p_locator
-	_stamp_cost_ids(p_costs)
 
 
 func get_setup_issues() -> Array[String]:
@@ -43,6 +42,8 @@ func requires_placer() -> bool:
 func setup(p_gts: GridTargetingState) -> Array[String]:
 	if p_gts == null:
 		return ["GridTargetingState is null"]
+	if _ready:
+		tear_down()
 	_owner_root = p_gts.get_owner_root()
 	_provider = _locate_container(_owner_root)
 	return super.setup(p_gts)

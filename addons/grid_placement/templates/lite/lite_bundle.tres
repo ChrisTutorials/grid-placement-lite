@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="GridPlacementBundle" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://addons/grid_placement/resources/grid_placement_bundle.gd" id="1_bundle"]
+[ext_resource type="Script" path="res://addons/grid_placement/resources/settings/grid_placement_settings.gd" id="2_settings"]
+
+[sub_resource type="Resource" id="Settings_3d"]
+script = ExtResource("2_settings")
+dimensions = 1
+
+[resource]
+script = ExtResource("1_bundle")
+settings = SubResource("Settings_3d")

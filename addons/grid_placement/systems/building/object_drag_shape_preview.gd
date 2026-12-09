@@ -24,6 +24,7 @@
 ## drag is active, so release, cancel, mode-exit, and session paths need no
 ## explicit teardown calls. 2D GRID TileMapLayer sessions only: without a
 ## target map (3D sessions) the node stays hidden.
+@icon("res://addons/grid_placement/systems/grid_targeting/grid_targeter/grid_targeter_1.png")
 class_name ObjectDragShapePreview
 extends PlacementNode2D
 

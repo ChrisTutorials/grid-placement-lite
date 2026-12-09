@@ -38,9 +38,6 @@ signal manipulation_finished_3d(old_transform: Transform3D, new_transform: Trans
 			root.tree_exiting.connect(_on_root_exiting)
 
 
-func resolve_placement_dependencies(p_container : PlacementSession) -> void:
-	pass
-
 ## Returns true if the configured root is an ancestor (direct or indirect) of this Manipulatable node.
 func is_root_hierarchy_valid() -> bool:
 	if root == null:

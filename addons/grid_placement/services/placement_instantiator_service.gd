@@ -16,6 +16,11 @@ const DEFAULT_NAME = "PlacementInstantiator"
 const WARNING_INVALID_ENTRY = "Invalid scene_entry resource. Can't instantiate. [%s]"
 const WARNING_NO_PREVIEW = "No preview instance provided to instantiate from. Returning null."
 
+## Issues from the last [method instantiate_building] whose rules failed to
+## apply (for example a spend that came up short). The instance was removed
+## again and null returned; the build orchestrator reports these.
+var last_apply_issues: Array[String] = []
+
 ## Resolves dependencies from the composition container.
 func resolve_placement_dependencies(p_container: PlacementSession) -> bool:
 	_indicator_context = p_container.get_contexts().indicator
@@ -29,6 +34,7 @@ func get_runtime_issues() -> Array[String]:
 
 ## Instantiates a ScenePlacementEntry's scene, sets its properties, and adds it to the world.
 func instantiate_building(p_entry: ScenePlacementEntry, p_preview: Node2D) -> Node2D:
+	last_apply_issues = []
 	if not is_instance_valid(p_entry):
 		PlacementLogger.warn(WARNING_INVALID_ENTRY % p_entry)
 		return null
@@ -63,7 +69,18 @@ func instantiate_building(p_entry: ScenePlacementEntry, p_preview: Node2D) -> No
 		scene_entry_instance.scene_entry = p_entry
 		scene_entry_instance.ensure_placement_instance_id()
 	if instance != null and is_instance_valid(_indicator_context):
-		_indicator_context.get_manager().apply_rules()
+		# Rules apply after validation passed. A rule can still fail here (a
+		# provider that removes less than it reported). Its issues used to be
+		# dropped, so the object stayed placed and unpaid; undo the instance
+		# and hand the issues to the caller instead.
+		var apply_issues := _indicator_context.get_manager().apply_rules()
+		if not apply_issues.is_empty():
+			last_apply_issues = apply_issues
+			PlacementLogger.warn("[PlacementInstantiatorService] rules failed to apply; placement undone: %s" % str(apply_issues))
+			if instance.get_parent() != null:
+				instance.get_parent().remove_child(instance)
+			instance.free()
+			return null
 	return instance
 
 

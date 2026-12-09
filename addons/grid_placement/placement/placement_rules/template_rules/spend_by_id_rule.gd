@@ -26,4 +26,13 @@ func _init(
 ) -> void:
 	costs = p_costs
 	_provider = p_provider
-	_stamp_cost_ids(p_costs)
+
+
+## Keeps the injected provider. It is construction config, not per-session
+## state: nothing else can restore it, and [method PlacementRule.setup] calls
+## [method tear_down] on a rule that is already set up, so dropping it here
+## left a re-selected rule unable to spend ("No cost provider set").
+func tear_down() -> void:
+	var injected := _provider
+	super.tear_down()
+	_provider = injected

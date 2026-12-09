@@ -376,10 +376,12 @@ func tear_down() -> void:
 	if _placement_validator != null:
 		_placement_validator.tear_down()
 
-## Applies placement rules through the validator.
-func apply_rules() -> void:
+## Applies placement rules through the validator. Returns the failing rule's
+## issues, or an empty array when every rule applied.
+func apply_rules() -> Array[String]:
 	if _placement_validator != null:
-		_placement_validator.apply_rules()
+		return _placement_validator.apply_rules()
+	return []
 
 ## Validates placement using indicators and rules.
 func validate_placement() -> ValidationResults:

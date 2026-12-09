@@ -1,4 +1,5 @@
 ## Base class for placement validation conditions.
+@icon("res://addons/grid_placement/systems/grid_targeting/grid_targeter/grid_targeter_1.png")
 class_name PlacementRule
 extends PlacementResource
 

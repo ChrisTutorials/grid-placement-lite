@@ -291,7 +291,7 @@ func erase_cells(p_cells: Array[Vector3i], p_target_map: GridMap = null) -> Plac
 		erased_any = true
 	if not erased_any:
 		return _failure_report("Nothing to erase here: no terrain on these cells.")
-	var report := PlacementReport.new(null, resolved_map, null, PlacementEnums.Action.PLACE)
+	var report := PlacementReport.new(null, resolved_map, null, PlacementEnums.Action.DEMOLISH)
 	return report
 
 ## Demolishes GridMap terrain through the same authority contract as 2D:
@@ -308,14 +308,31 @@ func try_demolish_terrain(
 	var resolved_map: GridMap = p_target_map
 	if resolved_map == null and _targeting_state:
 		resolved_map = _targeting_state.target_map_3d
-	var terrain_name := _resolve_terrain_name_for_cells(p_cells, resolved_map)
-	var data := TerrainDemolishData.for_3d(terrain_name, p_cells, resolved_map)
+	# The erase plan is the authority for count and refund (#2091): unique
+	# cells that hold an item, in brush order. Empty and repeated brush cells
+	# erase nothing, so they are neither reported nor refunded.
+	var plan := _demolish_plan(p_cells, resolved_map)
+	var terrain_name := _cell_terrain_name(plan[0], resolved_map) if not plan.is_empty() else &""
+	var data := TerrainDemolishData.for_3d(terrain_name, plan, resolved_map)
+	data.status = PlacementEnums.Status.STARTED
+	if resolved_map == null:
+		data.message = "No GridMap available"
+		data.status = PlacementEnums.Status.FAILED
+		_notify_terrain_demolish(data)
+		return data
+	if plan.is_empty():
+		# Nothing to erase: no veto window, no refund, one FAILED result.
+		data.message = "Nothing to erase here: no terrain on these cells."
+		data.status = PlacementEnums.Status.FAILED
+		_notify_terrain_demolish(data)
+		return data
 	var entry := _catalog_entry(terrain_name)
 	if entry != null and entry.build_cost != null:
 		data.build_cost = entry.build_cost
+	data._price_plan(_plan_costs(plan, resolved_map))
 	if _building_state != null:
 		_building_state.pre_terrain_demolish.emit(data)
-	if not data.vetoed and TerrainStacking3D.erase_leaves_floating(resolved_map, p_cells):
+	if not data.vetoed and TerrainStacking3D.erase_leaves_floating(resolved_map, plan):
 		data.veto()
 		data.message = "A block above would be left floating. Clear the stack first."
 		data.status = PlacementEnums.Status.CANCELED
@@ -326,14 +343,19 @@ func try_demolish_terrain(
 		data.status = PlacementEnums.Status.CANCELED
 		_notify_terrain_demolish(data)
 		return data
-	if resolved_map == null:
-		data.message = "No GridMap available"
+	# A pre_terrain_demolish listener may have changed the map. Erase and
+	# refund what is there now, never more than was planned and offered.
+	plan = _demolish_plan(plan, resolved_map)
+	data.cells_3d = plan.duplicate()
+	data._price_plan(_plan_costs(plan, resolved_map))
+	if plan.is_empty():
+		data.message = "Nothing to erase here: no terrain on these cells."
 		data.status = PlacementEnums.Status.FAILED
 		_notify_terrain_demolish(data)
 		return data
-	var erase_report := erase_cells(p_cells, resolved_map)
+	var erase_report := erase_cells(plan, resolved_map)
 	if erase_report.is_successful():
-		data.message = "Demolished %d terrain cell(s)." % p_cells.size()
+		data.message = "Demolished %d terrain cell(s)." % plan.size()
 		data.status = PlacementEnums.Status.FINISHED
 	else:
 		data.message = ", ".join(erase_report.get_issues())
@@ -342,14 +364,35 @@ func try_demolish_terrain(
 	return data
 
 
-## Resolves the display/catalog terrain name for the first non-empty cell.
-func _resolve_terrain_name_for_cells(p_cells: Array[Vector3i], p_map: GridMap) -> StringName:
-	if p_map == null or p_cells.is_empty() or p_map.mesh_library == null:
+## Unique occupied cells of [param p_cells], in brush order.
+func _demolish_plan(p_cells: Array[Vector3i], p_map: GridMap) -> Array[Vector3i]:
+	var plan: Array[Vector3i] = []
+	if p_map == null:
+		return plan
+	for cell: Vector3i in p_cells:
+		if plan.has(cell) or p_map.get_cell_item(cell) == GridMap.INVALID_CELL_ITEM:
+			continue
+		plan.append(cell)
+	return plan
+
+
+## Mesh-library name of the item at [param p_cell], or empty.
+func _cell_terrain_name(p_cell: Vector3i, p_map: GridMap) -> StringName:
+	if p_map == null or p_map.mesh_library == null:
 		return &""
-	var item := p_map.get_cell_item(p_cells[0])
+	var item := p_map.get_cell_item(p_cell)
 	if item == GridMap.INVALID_CELL_ITEM:
 		return &""
 	return StringName(p_map.mesh_library.get_item_name(item))
+
+
+## Each planned cell's own catalog build cost (null = free).
+func _plan_costs(p_plan: Array[Vector3i], p_map: GridMap) -> Array[BuildCost]:
+	var per_cell: Array[BuildCost] = []
+	for cell: Vector3i in p_plan:
+		var cell_entry := _catalog_entry(_cell_terrain_name(cell, p_map))
+		per_cell.append(cell_entry.build_cost if cell_entry != null else null)
+	return per_cell
 
 
 ## The catalog [TilePlacementEntry] whose terrain_name matches, or null.

@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="ScenePlacementEntry" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://addons/grid_placement/placement/scene_entry/scene_placement_entry.gd" id="1_entry"]
+[ext_resource type="PackedScene" path="res://addons/grid_placement/templates/lite/blocks/slab.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_entry")
+display_name = &"Slab"
+packed_scene = ExtResource("2_scene")

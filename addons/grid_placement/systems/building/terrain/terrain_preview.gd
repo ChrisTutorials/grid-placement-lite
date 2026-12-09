@@ -3,6 +3,7 @@
 ## Add one to the level scene; the [GridPlacementHost] connects it. It uses
 ## the target map's TileSet, so the preview matches the painted result on
 ## square and isometric maps.
+@icon("res://addons/grid_placement/systems/grid_targeting/grid_targeter/grid_targeter_1.png")
 class_name TerrainPreview
 extends PlacementNode2D
 

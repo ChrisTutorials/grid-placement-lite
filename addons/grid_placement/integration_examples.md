@@ -1,43 +1,37 @@
-# Grid Placement Plugin: Integration Examples
+# Grid Placement Lite: integration examples
 
-These snippets show common ways to connect Grid Placement 6.2.1 to your game code.
+Short patterns for connecting Lite to your game code. Full setup steps are in
+`INTEGRATION.md`; the API reference is at
+https://christutorials.com/docs/grid-placement/.
 
-Use them as patterns, not as a required architecture. For a first setup, start
-with the [Getting Started guide](./guides/getting-started.md).
-
-## Preferred Runtime Shape
-
-Grid Placement 6.2 uses this mental model:
+## Preferred runtime shape
 
 ```text
 GridPlacementHost = runtime input/dispatch coordinator
-PlacementSession = per-player/per-controller placement state
-PlacementLevelContext = target TileMapLayer/GridMap + parent for placed objects
-PlacementOwner = placer/player ownership context
-GridPositioner2D = active 2D target-cell cursor and scene-authored session registration path
+PlacementSession  = per-player/per-controller placement state
+PlacementLevelContext = target TileMapLayer/GridMap + placed-object parent
+GridPositioner2D/3D = active target-cell cursor
 ```
 
-New integrations use `PlacementSession` directly. Removed `PlacementContainer` compatibility adapters are not part of the current integration surface.
+New integrations use `PlacementSession` directly. There is no `PlacementOwner`
+node in a new setup; the session's placer root is optional.
 
-## Scene-Authored Single Session
+## Scene-authored single session
 
-For the normal 2D scene path, assign the same configuration intentionally:
+- Add `GridPlacementHost` and assign its `grid_placement_bundle`.
+- Assign the same `PlacementSession` to `GridPlacementHost.session` and enable
+  `auto_configure`.
+- Assign `GridPositioner2D/3D.session`.
+- Author `PlacementLevelContext` in the scene.
 
-- add a `GridPlacementHost` and assign its `grid_placement_bundle`;
-- assign the same `PlacementSession` to `GridPlacementHost.session` and enable
-  `auto_configure`;
-- assign `GridPositioner2D.session`;
-- author `PlacementLevelContext` and `PlacementOwner` in the active scene.
+The host composes services, registers the session and binds scene consumers at
+`_ready`. The positioner configures itself from its session.
 
-The host composes services, registers the session, and binds scene consumers at
-`_ready`. The positioner configures itself from its session and registers with
-the nearest host.
+## Controller-managed session
 
-## Configure a Controller-Managed Session in Code
-
-Use explicit setup when a controller manages a session assigned in the
-Inspector. Leave `auto_configure` off; configure the host, register the
-controller, and bind the scene consumers that use this session:
+Use explicit setup when a controller manages the session. Leave
+`auto_configure` off; configure the host, register the controller, and bind the
+scene consumers:
 
 ```gdscript
 @export var host: GridPlacementHost
@@ -56,14 +50,10 @@ func _exit_tree() -> void:
     host.unregister_session(self)
 ```
 
-For a single mouse/keyboard player, `device_id` can stay `-1`. Assign the same
-session to its positioner; the positioner registers itself with the nearest
-host when it enters the tree.
-
-## React to Placement Results
+## React to placement results
 
 Use `PlacementState.action_performed` for build results; read success or failure
-from the action's `PlacementReport`.
+from the action's `PlacementReport`:
 
 ```gdscript
 func _ready() -> void:
@@ -73,7 +63,6 @@ func _ready() -> void:
 func _on_placement_action(data: PlacementActionData) -> void:
     if data == null or data.report == null:
         return
-
     if data.report.is_successful():
         print("Placement succeeded: %s" % data.get_display_name())
     else:
@@ -81,11 +70,9 @@ func _on_placement_action(data: PlacementActionData) -> void:
             print("Placement failed: %s" % issue)
 ```
 
-The important part is to read success/failure from `PlacementReport`. Do not duplicate all rule checks in your UI just to produce an error message.
+Do not duplicate rule checks in your UI; the report is authoritative.
 
-## Create a RefCounted Helper
-
-For non-node helper objects that need placement services, extend `RefCounted` and resolve them from the `PlacementSession` yourself. (6.1 had a `PlacementInjectable` base for this; it was removed in 6.2.)
+## RefCounted helper
 
 ```gdscript
 extends RefCounted
@@ -106,29 +93,14 @@ func get_runtime_issues() -> Array[String]:
     return issues
 ```
 
-Create it with:
+Use `PlacementLogger` static helpers for diagnostics.
 
-```gdscript
-var helper := MyPlacementHelper.new()
-helper.resolve_placement_dependencies(session)
-var issues := helper.get_runtime_issues()
-if not issues.is_empty():
-    push_warning(str(issues))
-```
-
-Use `PlacementLogger`'s static helpers when the helper needs diagnostics; do
-not fetch its private logger instance. Do not author new callbacks that accept
-`PlacementContainer`; that compatibility type is no longer the current API.
-
-## Read Placement Failure Issues From a Report
+## Read failure issues
 
 ```gdscript
 func _on_placement_failed(report: PlacementReport) -> void:
     if report == null:
         return
-
     for issue in report.get_issues():
         print("Placement failed: %s" % issue)
 ```
-
-Do not re-check all rules in your UI just to produce an error message. Let placement rules remain the source of truth.

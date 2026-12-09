@@ -14,7 +14,7 @@
 ## - Diagnostic notes for debugging and monitoring[br][br]
 
 ## [b]Primary Use Cases:[/b][br]
-## - [b]Success Validation:[/b] Determine if a placement operation completed successfully[br]
+## - [b]Success Validation:[/b] Determine whether the setup completed without issues — this is not a placement verdict, see [method is_successful][br]
 ## - [b]Error Reporting:[/b] Collect and present validation failures to users[br]
 ## - [b]Debugging Support:[/b] Provide detailed diagnostic information for developers[br]
 ## - [b]Audit Logging:[/b] Maintain records of all placement attempts and outcomes[br]
@@ -248,12 +248,21 @@ func get_owner_root() -> Node:
 	return placer.owner_root if placer != null else null
 
 
-## Determines if the placement attempt was successful.
+## Determines whether this report recorded a setup issue.
 
-## A placement is considered successful if there are no issues in either
-## the main report or the indicators report.
+## This is a [b]setup[/b] status, not a placement verdict. The report is built by
+## [method IndicatorManager.try_setup], which records rules that failed to set up
+## (bad config, missing target, unusable shapes) — not whether the preview's
+## current cell is legal. A report for an occupied or out-of-bounds cell carries
+## no issues and reads successful here.
 
-## [return] [code]true[/code] if placement was successful, [code]false[/code] otherwise
+## For "may this object be placed?", ask [method IndicatorManager.validate_placement]
+## and read [method ValidationResults.is_successful]; that is the call the commit
+## path itself runs. If the cursor can outrun a physics frame, call
+## [method IndicatorManager.ensure_fresh_collision_state] first, or the answer is
+## one frame stale.
+
+## [return] [code]true[/code] when no setup issue was recorded.
 func is_successful() -> bool:
 	if lifecycle_result != null and lifecycle_result.is_terminal():
 		return lifecycle_result.is_successful()

@@ -10,6 +10,10 @@ const OPEN_GETTING_STARTED_MENU_LABEL: String = "Grid Placement/Open Getting Sta
 ## fails when this constant and `plugin.cfg` disagree.
 const GETTING_STARTED_URL: String = "https://christutorials.com/docs/grid-placement/v6-3/guides/getting-started/"
 const _EDITOR_SCENE_SETUP_HEALTH_PATH: String = "res://addons/grid_placement/validation/editor_scene_setup_health.gd"
+## Owner-approved Lite guard (2026-11-06): the scene setup builder is cut from
+## the Lite package, so these menu entries must not be registered there. Lite
+## shows dead items and a failed builder load otherwise. Remove this guard when
+## the builder-backed menu moves into a paid-only editor script.
 const _SCENE_SETUP_BUILDER_PATH: String = "res://addons/grid_placement/tools/scene_setup_builder.gd"
 
 const SCENE_SETUP_TYPES := ["platformer", "top_down", "isometric", "hex", "3d"]
@@ -22,24 +26,31 @@ const SCENE_SETUP_TYPE_LABELS := {
 }
 
 
+## True when this edition ships the scene setup builder.
+func has_scene_setup_tools() -> bool:
+	return ResourceLoader.exists(_SCENE_SETUP_BUILDER_PATH)
+
+
 func _enter_tree() -> void:
 	add_tool_menu_item(SETUP_DEFAULT_INPUT_ACTIONS_MENU_LABEL, _setup_default_input_actions)
-	add_tool_menu_item("Grid Placement/Setup Scene", _setup_scene_prompt)
-	for t in SCENE_SETUP_TYPES:
-		var label: String = SCENE_SETUP_TYPE_LABELS[t]
-		add_tool_menu_item("Grid Placement/Setup Hierarchy/%s" % label, Callable(self, "_setup_scene_type").bind(t))
-	add_tool_menu_item("Grid Placement/Setup UI", _setup_ui)
+	if has_scene_setup_tools():
+		add_tool_menu_item("Grid Placement/Setup Scene", _setup_scene_prompt)
+		for t in SCENE_SETUP_TYPES:
+			var label: String = SCENE_SETUP_TYPE_LABELS[t]
+			add_tool_menu_item("Grid Placement/Setup Hierarchy/%s" % label, Callable(self, "_setup_scene_type").bind(t))
+		add_tool_menu_item("Grid Placement/Setup UI", _setup_ui)
 	add_tool_menu_item(VALIDATE_CURRENT_SCENE_MENU_LABEL, _validate_current_scene_setup)
 	add_tool_menu_item(OPEN_GETTING_STARTED_MENU_LABEL, _open_getting_started)
 
 
 func _exit_tree() -> void:
 	remove_tool_menu_item(SETUP_DEFAULT_INPUT_ACTIONS_MENU_LABEL)
-	remove_tool_menu_item("Grid Placement/Setup Scene")
-	for t in SCENE_SETUP_TYPES:
-		var label: String = SCENE_SETUP_TYPE_LABELS[t]
-		remove_tool_menu_item("Grid Placement/Setup Hierarchy/%s" % label)
-	remove_tool_menu_item("Grid Placement/Setup UI")
+	if has_scene_setup_tools():
+		remove_tool_menu_item("Grid Placement/Setup Scene")
+		for t in SCENE_SETUP_TYPES:
+			var label: String = SCENE_SETUP_TYPE_LABELS[t]
+			remove_tool_menu_item("Grid Placement/Setup Hierarchy/%s" % label)
+		remove_tool_menu_item("Grid Placement/Setup UI")
 	remove_tool_menu_item(VALIDATE_CURRENT_SCENE_MENU_LABEL)
 	remove_tool_menu_item(OPEN_GETTING_STARTED_MENU_LABEL)
 

@@ -1,24 +1,27 @@
 {
   "edition": "lite",
-  "version": "6.3.3",
-  "source_commit": "ff7ec213fd62452fdba04cf253fd97f3ca20c581",
-  "bundle_dir": "grid_placement_6.3.3_lite",
+  "version": "6.3.4",
+  "source_commit": "c49216fc2a0b675b1a10380b3ff1216edf1ab4ca",
+  "bundle_dir": "grid_placement_6.3.4_lite",
+  "demo_root": "demo/lite",
   "subarchives": {
     "plugin.zip": {
-      "sha256": "543b6c5fe4429f003e4c498f779e3afe9d1d6b21d13be441942cd8a3a7590076",
-      "bytes": 907747,
-      "addon_files": 558
+      "sha256": "4712321533ee3accc23097a9d9770517ba6341a7ca72a6ad691e66031e935a7d",
+      "bytes": 922165,
+      "addon_files": 573
     },
     "templates.zip": {
-      "sha256": "e204f12831cc01fef1e52897aaeb7f6712d6e9716dbe9ca18d4a33fd086b1757",
-      "bytes": 27784,
+      "sha256": "124fe37e8b82f7f917b91f50d96ae41b923ef3ec00a38fb352ebc370e0854240",
+      "bytes": 27804,
       "files": 29,
       "note": "lite-relevant only; UI templates requiring cut classes excluded"
     },
     "demo.zip": {
-      "sha256": "ffca265cf1f9fae7716c27f1e86bbde1abced2152d29169735ad1f89e434732e",
-      "bytes": 1526,
-      "lite_demo_scenes": 0
+      "sha256": "4477f4653d311e206b4f8d53b5e6494635902e3fa54ebf8498661aea2d534458",
+      "bytes": 15096,
+      "files": 14,
+      "demo_bytes": 30736,
+      "lite_demo_scenes": 4
     }
   },
   "cut_dirs": [
@@ -55,8 +58,8 @@
     "rule": "parent bundle with plugin.zip + templates.zip(lite-relevant) + demo.zip; templates must not reference cut classes/paths"
   },
   "parent_zip": {
-    "artifact": "grid_placement_6.3.3_lite_plugin_demo_templates.zip",
-    "sha256": "d90668737ddd44d609be56ac1314579197ec033d38277a33fc35d34a4d981555",
-    "bytes": 840676
+    "artifact": "grid_placement_6.3.4_lite_plugin_demo_templates.zip",
+    "sha256": "d77b99a08c2b20eec5cf19aa47c5015f0f4cb0a35fb7c4bc0657b0a7a2fe87fc",
+    "bytes": 865966
   }
 }

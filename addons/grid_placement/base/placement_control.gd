@@ -5,6 +5,7 @@
 ## method. [GridPlacementHost.bind_scene_consumers] calls it for scene consumers
 ## when the controller binds its session.
 @abstract
+@icon("res://addons/grid_placement/systems/grid_targeting/grid_targeter/grid_targeter_1.png")
 class_name PlacementControl
 extends Control
 

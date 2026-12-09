@@ -1,0 +1,31 @@
+[gd_resource type="MeshLibrary" format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_ground_a"]
+albedo_color = Color(0.25, 0.27, 0.25, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="Mesh_ground_a"]
+material = SubResource("Mat_ground_a")
+size = Vector3(0.96, 0.2, 0.96)
+
+[sub_resource type="StandardMaterial3D" id="Mat_ground_b"]
+albedo_color = Color(0.3, 0.32, 0.29, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="Mesh_ground_b"]
+material = SubResource("Mat_ground_b")
+size = Vector3(0.96, 0.2, 0.96)
+
+[resource]
+item/0/name = &"Ground"
+item/0/mesh = SubResource("Mesh_ground_a")
+item/0/mesh_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+item/0/mesh_cast_shadow = 1
+item/0/shapes = []
+item/0/navigation_layers = 1
+item/1/name = &"GroundAlt"
+item/1/mesh = SubResource("Mesh_ground_b")
+item/1/mesh_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+item/1/mesh_cast_shadow = 1
+item/1/shapes = []
+item/1/navigation_layers = 1

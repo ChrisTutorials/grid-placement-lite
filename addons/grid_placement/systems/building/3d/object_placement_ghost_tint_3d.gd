@@ -123,7 +123,7 @@ func _tint_mesh(
 		# carries validity on a second channel: a shared hazard-stripe
 		# overlay pass, so blocked never reads as red tint alone.
 		if invalid:
-			tinted.next_pass = _invalid_ghost_overlay(p_settings)
+			tinted.next_pass = _invalid_ghost_overlay(p_settings, p_profile)
 		p_mesh.set_surface_override_material(surface, tinted)
 
 
@@ -133,9 +133,9 @@ func _presentation_key(p_profile: PlacementPresentationProfile3D, p_valid: bool)
 	if p_profile == null:
 		return "none"
 	var emission: Color = p_profile.ghost_valid_emission if p_valid else p_profile.ghost_blocked_emission
-	return "%d|%s|%s|%s|%s|%s" % [
+	return "%d|%s|%s|%s|%s|%s|%s" % [
 		p_profile.get_instance_id(), p_profile.ghost_detail_tint, p_profile.ghost_alpha_scale,
-		emission, p_profile.ghost_rim_strength, p_profile.ghost_rim_tint]
+		emission, p_profile.ghost_rim_strength, p_profile.ghost_rim_tint, p_profile.ghost_no_depth_test]
 
 
 ## Returns the session-cached tint material for [param p_key].
@@ -178,10 +178,11 @@ func _cached_tint_material(
 		blended_rgb.a = p_alpha
 		material.albedo_color = blended_rgb
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	# The preview is placement feedback, not a surface: nearby geometry must
-	# not hide the ghost. Without this, boxes in front along an iso ray make
-	# the preview vanish even though the target cell is clear.
-	material.no_depth_test = true
+	# Default (null profile or ghost_no_depth_test = true) draws through
+	# foreground geometry so fixed iso rays don't hide the ghost behind boxes.
+	# Freelook 3D profiles can set ghost_no_depth_test = false so previews
+	# tuck cleanly behind roofs and walls in front of them.
+	material.no_depth_test = p_profile.ghost_no_depth_test if p_profile != null else true
 	material.render_priority = 1
 	if p_profile != null:
 		var emission: Color = p_profile.ghost_valid_emission if p_valid else p_profile.ghost_blocked_emission
@@ -198,12 +199,15 @@ func _cached_tint_material(
 
 
 ## Reused by blocked surfaces; the caller only retints when state/style changes.
-func _invalid_ghost_overlay(p_settings: ObjectPlacementSettings3D) -> StandardMaterial3D:
+func _invalid_ghost_overlay(
+	p_settings: ObjectPlacementSettings3D,
+	p_profile: PlacementPresentationProfile3D = null
+) -> StandardMaterial3D:
 	if _invalid_overlay_mat == null:
 		_invalid_overlay_mat = p_settings.create_blocked_overlay()
 	_invalid_overlay_mat.albedo_texture = p_settings.get_blocked_pattern_texture()
 	_invalid_overlay_mat.albedo_color = p_settings.invalid_color
 	_invalid_overlay_mat.albedo_color.a *= 0.65
-	_invalid_overlay_mat.no_depth_test = true
+	_invalid_overlay_mat.no_depth_test = p_profile.ghost_no_depth_test if p_profile != null else true
 	_invalid_overlay_mat.render_priority = 1
 	return _invalid_overlay_mat

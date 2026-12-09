@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="PlacementSession" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://addons/grid_placement/resources/placement_session.gd" id="1_session"]
+[ext_resource type="Resource" path="res://demo/lite/demo_bundle.tres" id="2_bundle"]
+[ext_resource type="Resource" path="res://demo/lite/demo_catalog.tres" id="3_catalog"]
+
+[resource]
+script = ExtResource("1_session")
+grid_placement_bundle = ExtResource("2_bundle")
+catalog = ExtResource("3_catalog")

@@ -339,23 +339,32 @@ func try_demolish_terrain(
 	var erase_order: Array[TileMapLayer] = candidate_maps.slice(1)
 	erase_order.reverse()
 	erase_order.append(resolved_map)
-	var demolish_by_map := _route_demolishable_cells(p_cells, erase_order)
-	var demolishable_cells: Array[Vector2i] = []
+	# The erase plan is the authority for count and refund (#2091): each
+	# unique brush cell routed to the one layer it will erase, with that
+	# layer's entry. Repeated and non-demolishable cells are left out.
+	var unique_cells: Array[Vector2i] = []
 	for cell: Vector2i in p_cells:
-		for cells: Array in demolish_by_map.values():
-			if cells.has(cell):
-				demolishable_cells.append(cell)
-				break
+		if not unique_cells.has(cell):
+			unique_cells.append(cell)
+	var cell_entries: Dictionary[Vector2i, TilePlacementEntry] = {}
+	var demolish_by_map := _route_demolishable_cells(unique_cells, erase_order, cell_entries)
+	var demolishable_cells: Array[Vector2i] = []
+	var per_cell_costs: Array[BuildCost] = []
+	for cell: Vector2i in unique_cells:
+		if cell_entries.has(cell):
+			demolishable_cells.append(cell)
+			per_cell_costs.append(cell_entries[cell].build_cost)
 	if demolishable_cells.is_empty():
 		return _end_demolish(demolish_data, PlacementEnums.Status.FAILED,
 			"No selected terrain cells are configured as demolishable.")
-	if demolishable_cells.size() != p_cells.size():
-		demolish_data.cells = demolishable_cells
+	demolish_data.cells = demolishable_cells
 
-	if _catalog != null and not resolved_terrain_name.is_empty():
-		var cost_entry: TilePlacementEntry = _catalog.find_tile_entry(resolved_terrain_name)
-		if cost_entry != null and cost_entry.build_cost != null:
-			demolish_data.build_cost = cost_entry.build_cost
+	# terrain_name / build_cost name the first terrain actually erased.
+	var first_entry: TilePlacementEntry = cell_entries[demolishable_cells[0]]
+	demolish_data.terrain_name = first_entry.terrain_name
+	if first_entry.build_cost != null:
+		demolish_data.build_cost = first_entry.build_cost
+	demolish_data._price_plan(per_cell_costs)
 
 	# Emit pre_terrain_demolish; refunders may veto.
 	if _building_state != null:
@@ -364,6 +373,25 @@ func try_demolish_terrain(
 		return _end_demolish(demolish_data, PlacementEnums.Status.CANCELED,
 			"Terrain demolish was vetoed by a pre_terrain_demolish listener.")
 
+	# A listener may have changed the maps. Re-route the plan against the
+	# map as it is now and refund only what will be erased.
+	var live_entries: Dictionary[Vector2i, TilePlacementEntry] = {}
+	var live_by_map := _route_demolishable_cells(demolishable_cells, erase_order, live_entries)
+	var plan_changed := live_entries.size() != cell_entries.size()
+	for cell: Vector2i in demolishable_cells:
+		if live_entries.get(cell) != cell_entries.get(cell):
+			plan_changed = true
+			break
+	if plan_changed:
+		var still_cells: Array[Vector2i] = []
+		var still_costs: Array[BuildCost] = []
+		for cell: Vector2i in demolishable_cells:
+			if live_entries.has(cell):
+				still_cells.append(cell)
+				still_costs.append(live_entries[cell].build_cost)
+		demolish_data.cells = still_cells
+		demolish_data._price_plan(still_costs)
+		demolish_by_map = live_by_map
 	# Erase per routed map so a mixed Ground+Fences brush keeps the ground cell
 	# under a demolished fence. Re-validate after the listener emit: a
 	# pre_terrain_demolish listener may have freed a map mid-flow, and a freed
@@ -379,7 +407,7 @@ func try_demolish_terrain(
 		erased_count += erase_batch.size()
 	if erased_count == 0:
 		return _end_demolish(demolish_data, PlacementEnums.Status.FAILED,
-			"Terrain demolish target maps were removed before erase.")
+			"Terrain demolish target maps were removed before erase, or a listener cleared the cells.")
 	return _end_demolish(demolish_data, PlacementEnums.Status.FINISHED,
 		"Demolished %d terrain cell(s)." % erased_count)
 
@@ -418,12 +446,19 @@ func _demolish_report_name(p_maps: Array[TileMapLayer], p_cells: Array[Vector2i]
 
 ## Routes each cell to the first map in [param p_erase_order] holding a
 ## catalog-demolishable terrain there. Cells with none are left out.
+## [param r_entries], when given, receives cell -> the entry erased there.
 func _route_demolishable_cells(
-	p_cells: Array[Vector2i], p_erase_order: Array[TileMapLayer]
+	p_cells: Array[Vector2i], p_erase_order: Array[TileMapLayer],
+	r_entries: Dictionary[Vector2i, TilePlacementEntry] = {},
 ) -> Dictionary[TileMapLayer, Array]:
 	var by_map: Dictionary[TileMapLayer, Array] = {}
 	for cell: Vector2i in p_cells:
-		for scan_map: TileMapLayer in p_erase_order:
+		for scan_value: Variant in p_erase_order:
+			# A pre_terrain_demolish listener may have freed a map (#2091
+			# re-route); a typed loop variable would crash on the freed object.
+			if scan_value == null or not is_instance_valid(scan_value):
+				continue
+			var scan_map := scan_value as TileMapLayer
 			if scan_map == null or scan_map.tile_set == null:
 				continue
 			var td := scan_map.get_cell_tile_data(cell)
@@ -437,6 +472,7 @@ func _route_demolishable_cells(
 				if not by_map.has(scan_map):
 					by_map[scan_map] = []
 				by_map[scan_map].append(cell)
+				r_entries[cell] = entry
 				break
 	return by_map
 

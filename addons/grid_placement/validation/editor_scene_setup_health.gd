@@ -5,6 +5,12 @@ const STATUS_OK := &"ok"
 const STATUS_ERROR := &"error"
 const STATUS_OPTIONAL := &"optional"
 
+## Owner-approved Lite guard (2026-11-06): Lite cuts ui/, so panel/profile
+## criteria and the Setup UI/Setup Scene next steps are not part of a valid Lite
+## rig. Remove this guard when validation is split into full-edition-only code.
+static func _has_ui_kit() -> bool:
+	return DirAccess.dir_exists_absolute("res://addons/grid_placement/ui")
+
 
 static func inspect(root: Node) -> Array[Dictionary]:
 	var diagnostics: Array[Dictionary] = []
@@ -54,16 +60,16 @@ static func inspect(root: Node) -> Array[Dictionary]:
 		for blocker in blockers:
 			diagnostics.append(_diag(STATUS_ERROR, "mouse_filter", "Full-screen Control may block placement pointer input: %s" % str(blocker.get_path()), "Set mouse_filter to PASS/IGNORE, or constrain the Control to the UI region that should consume input."))
 
-	var entry_ui := _find_node_by_script_name(root, "SceneEntrySelectionUI")
-	if entry_ui != null:
-		_append_scene_entry_selection_ui_checks(diagnostics, entry_ui)
-
-	if _find_node_by_script_name(root, "PlaceRouterUI") != null \
-		or entry_ui != null \
-		or _find_node_by_script_name(root, "TerrainPaletteUI") != null:
-		diagnostics.append(_diag(STATUS_OPTIONAL, "starter_ui", "Starter placement UI found"))
-	else:
-		diagnostics.append(_diag(STATUS_OPTIONAL, "starter_ui", "Starter placement UI not found", "Optional: add the starter UI templates if you want a ready-made catalog/palette."))
+	if _has_ui_kit():
+		var entry_ui := _find_node_by_script_name(root, "SceneEntrySelectionUI")
+		if entry_ui != null:
+			_append_scene_entry_selection_ui_checks(diagnostics, entry_ui)
+		if _find_node_by_script_name(root, "PlaceRouterUI") != null \
+			or entry_ui != null \
+			or _find_node_by_script_name(root, "TerrainPaletteUI") != null:
+			diagnostics.append(_diag(STATUS_OPTIONAL, "starter_ui", "Starter placement UI found"))
+		else:
+			diagnostics.append(_diag(STATUS_OPTIONAL, "starter_ui", "Starter placement UI not found", "Optional: add the starter UI templates if you want a ready-made catalog/palette."))
 	return diagnostics
 
 
@@ -166,7 +172,7 @@ static func _append_catalog_checks(diagnostics: Array[Dictionary], root: Node) -
 		diagnostics.append(_diag(
 			STATUS_ERROR, "catalog",
 			"PlacementSession.catalog is not assigned",
-			"Run Setup Scene or assign a PlacementCatalog to the session."))
+			("Run Setup Scene or assign a PlacementCatalog to the session." if _has_ui_kit() else "Assign a PlacementCatalog with at least one entry to the session.")))
 		return
 	var raw_entries: Variant = catalog.get("tile_entries")
 	var tile_entries: Array = raw_entries if raw_entries is Array else []
@@ -179,7 +185,7 @@ static func _append_catalog_checks(diagnostics: Array[Dictionary], root: Node) -
 		diagnostics.append(_diag(
 			STATUS_OPTIONAL, "catalog_tiles",
 			"PlacementSession.catalog has no tile entries; the surface exposes terrain items, so the Terrain route will show no swatches",
-			"Run Setup Scene to populate tile entries from the level surface, or add TilePlacementEntry resources to the catalog. Object placement works without them."))
+			("Run Setup Scene to populate tile entries from the level surface, or add TilePlacementEntry resources to the catalog. Object placement works without them." if _has_ui_kit() else "Add TilePlacementEntry resources to the catalog, or leave the terrain route unused. Object placement works without them.")))
 	elif tile_entries.is_empty():
 		diagnostics.append(_diag(STATUS_OK, "catalog_tiles", "PlacementSession.catalog has no tile entries (object-only level)"))
 	else:
@@ -204,6 +210,16 @@ static func _append_catalog_entry_checks(diagnostics: Array[Dictionary], catalog
 		var profiles: Variant = entry.get("profiles")
 		if profiles is Array and not (profiles as Array).is_empty():
 			selectable.append(entry)
+	if not _has_ui_kit():
+		# Lite has no panel tabs, so a packed scene is a usable entry.
+		if with_scene.is_empty():
+			diagnostics.append(_diag(STATUS_OPTIONAL, "catalog_entries",
+				"PlacementSession.catalog has no object entries",
+				"Add a ScenePlacementEntry with a packed scene to the catalog."))
+		else:
+			diagnostics.append(_diag(STATUS_OK, "catalog_entries",
+				"%d catalog entr%s with a packed scene" % [with_scene.size(), "y" if with_scene.size() == 1 else "ies"]))
+		return
 	if not selectable.is_empty():
 		diagnostics.append(_diag(STATUS_OK, "catalog_entries",
 			"%d selectable catalog entr%s" % [selectable.size(), "y" if selectable.size() == 1 else "ies"]))
@@ -284,7 +300,7 @@ static func _append_camera_checks(diagnostics: Array[Dictionary], root: Node) ->
 		diagnostics.append(_diag(
 			STATUS_ERROR, "camera",
 			"No Camera2D in the scene; 2D placement cannot convert the pointer to a world position",
-			"Run Setup Scene again to add a default Camera2D, or add one yourself and make it current."))
+			("Run Setup Scene again to add a default Camera2D, or add one yourself and make it current." if _has_ui_kit() else "Add a Camera2D yourself and make it current.")))
 	elif not camera_2d.enabled:
 		diagnostics.append(_diag(
 			STATUS_ERROR, "camera",
@@ -348,7 +364,7 @@ static func summarize(root: Node, diagnostics: Array[Dictionary]) -> Dictionary:
 		workflows.append("%s object placement (%d entr%s)" % [dimension, entries.size(), "y" if entries.size() == 1 else "ies"])
 	if terrain_ready:
 		workflows.append("%s terrain painting" % dimension)
-	var has_ui := _has_starter_ui(root)
+	var has_ui := not _has_ui_kit() or _has_starter_ui(root)
 	var ground := _surface_has_content(surface)
 	var ready := rig_ok and ground and not workflows.is_empty() and has_ui
 
@@ -385,7 +401,10 @@ static func _next_action(
 		# The catalog diagnostics already name what is missing and where; reuse
 		# their fix instead of a second, vaguer sentence.
 		var catalog_fix := _diagnostic_fix(diagnostics, &"catalog_entries")
-		return catalog_fix if not catalog_fix.is_empty() else "Add one entry: a ScenePlacementEntry with a packed scene plus a PlacementProfile, appended to the session catalog."
+		if not catalog_fix.is_empty():
+			return catalog_fix
+		return "Add one entry: a ScenePlacementEntry with a packed scene plus a PlacementProfile, appended to the session catalog." \
+			if _has_ui_kit() else "Add a ScenePlacementEntry with a packed scene to the session catalog."
 	if not p_has_ui:
 		return "Run Project > Tools > Grid Placement/Setup UI to add the selection panel."
 	return ""
@@ -432,6 +451,9 @@ static func _selectable_entries(root: Node) -> Array:
 	var selectable: Array = []
 	for entry: Variant in entries:
 		if entry == null or entry.get("packed_scene") == null:
+			continue
+		if not _has_ui_kit():
+			selectable.append(entry)
 			continue
 		var profiles: Variant = entry.get("profiles")
 		if profiles is Array and not (profiles as Array).is_empty():

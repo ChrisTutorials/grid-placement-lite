@@ -363,9 +363,12 @@ func _make_material(p_color: Color, _p_mode: int, p_valid: bool) -> StandardMate
 	# presentation mode. HIDDEN is handled before a material is built.
 	material.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	# Verdict quads are placement HUD: never let committed geometry in front
-	# of the mount hide the target cell. The only way to hide them is the
-	# HIDDEN presentation mode, which skips material creation entirely.
-	material.no_depth_test = true
+	# Default (null profile or indicator_no_depth_test = true) draws through
+	# foreground geometry so fixed iso rays don't hide the target cell behind
+	# boxes. Freelook 3D profiles can set indicator_no_depth_test = false so
+	# floor quads respect depth behind walls and posts in front of them.
+	var profile: PlacementPresentationProfile3D = _settings.presentation_profile \
+		if _settings != null else null
+	material.no_depth_test = profile.indicator_no_depth_test if profile != null else true
 	material.render_priority = 1
 	return material
