@@ -50,6 +50,10 @@ This repository is an automated one-way release mirror of the verified **Free Li
 
 ---
 
+### Upgrade to Full
+
+You can upgrade Grid Placement to Full in the same Godot project. Back up your project and close Godot. Replace `addons/grid_placement/` with the Full edition’s folder of the same name, then reopen Godot and let it reimport. Keep only one edition installed. See the [official Lite vs. Full guide](https://christutorials.com/articles/grid-placement-lite-vs-full/) for details.
+
 ## Quick Start
 
 1. Download the latest zip from **[Releases](https://github.com/ChrisTutorials/grid-placement-lite/releases)** (or copy `addons/grid_placement/` from this repo) into your Godot 4.5–4.8 project's `addons/` folder.
